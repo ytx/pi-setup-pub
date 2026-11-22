@@ -1,0 +1,6 @@
+---
+# Debian 13 and newer (rpi-swap): keep a zram swap device on the overlay.
+# It is compressed RAM, writes nothing to the card. false = no swap at all.
+overlay_keep_zram: false
+# Size of the zram device as a fraction of RAM (rpi-swap's RamMultiplier)
+overlay_zram_ratio: 0.5

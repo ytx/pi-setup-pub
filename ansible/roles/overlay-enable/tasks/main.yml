@@ -3,67 +3,111 @@
 - name: Overlay enable tasks
   when: overlay_enabled | default(true)
   block:
-    # Disable swap - supports both legacy (dphys-swapfile) and modern (zram) methods
+    # Swap off: on an overlay it would only use RAM, and a swap file cannot
+    # live on a read-only root.
+    #
+    # Debian 13 and newer: rpi-swap generates the swap units at every boot
+    # from /etc/rpi/swap.conf, so they are neither disabled nor masked
+    # (systemctl refuses both on a generated unit); a drop-in decides.
+    # Mechanism=none, or zram (compressed RAM, no writeback to the card)
+    # when overlay_keep_zram is set.
+    - name: Check for rpi-swap (Debian 13 and newer)
+      ansible.builtin.stat:
+        path: /etc/rpi/swap.conf
+      register: overlay_rpi_swap
 
-    # Legacy swap (dphys-swapfile) - Bullseye and older
-    - name: Disable legacy swap (dphys-swapfile)
-      ansible.builtin.command: dphys-swapfile swapoff
-      register: dphys_result
-      failed_when: false
-      changed_when: dphys_result.rc == 0
+    - name: Swap through rpi-swap
+      when: overlay_rpi_swap.stat.exists
+      block:
+        - name: Create the rpi-swap drop-in directory
+          ansible.builtin.file:
+            path: /etc/rpi/swap.conf.d
+            state: directory
+            mode: '0755'
 
-    - name: Disable legacy swap service (dphys-swapfile)
-      ansible.builtin.systemd:
-        name: dphys-swapfile
-        enabled: false
-        state: stopped
-      when: dphys_result.rc == 0
-      ignore_errors: true
+        - name: Decide swap in a rpi-swap drop-in
+          ansible.builtin.template:
+            src: rpi-swap.conf.j2
+            dest: /etc/rpi/swap.conf.d/90-overlay.conf
+            mode: '0644'
 
-    - name: Remove legacy swap file
-      ansible.builtin.file:
-        path: /var/swap
-        state: absent
-      ignore_errors: true
+        # An earlier version of this role masked the generated units; the
+        # drop-in is in charge now
+        - name: Unmask the zram units
+          ansible.builtin.systemd:
+            name: "{{ item }}"
+            masked: false
+          loop:
+            - dev-zram0.swap
+            - systemd-zram-setup@zram0.service
 
-    # Modern swap (zram) - Bookworm and newer
-    - name: Disable zram swap
-      ansible.builtin.command: swapoff /dev/zram0
-      register: zram_result
-      failed_when: false
-      changed_when: zram_result.rc == 0
+    # Older releases: dphys-swapfile (Bullseye and before) or zram units from
+    # systemd-zram-generator (Bookworm), which are masked because the
+    # generator would create them again at every boot.
+    - name: Swap without rpi-swap
+      when: not overlay_rpi_swap.stat.exists
+      block:
+        - name: Disable legacy swap (dphys-swapfile)
+          ansible.builtin.command: dphys-swapfile swapoff
+          register: dphys_result
+          failed_when: false
+          changed_when: dphys_result.rc == 0
 
-    - name: Disable zram swap service
-      ansible.builtin.systemd:
-        name: dev-zram0.swap
-        enabled: false
-        state: stopped
-      ignore_errors: true
+        - name: Disable legacy swap service (dphys-swapfile)
+          ansible.builtin.systemd:
+            name: dphys-swapfile
+            enabled: false
+            state: stopped
+          when: dphys_result.rc == 0
+          ignore_errors: true
 
-    - name: Disable zram setup service
-      ansible.builtin.systemd:
-        name: systemd-zram-setup@zram0.service
-        enabled: false
-        state: stopped
-      ignore_errors: true
+        - name: Remove legacy swap file
+          ansible.builtin.file:
+            path: /var/swap
+            state: absent
+          ignore_errors: true
 
-    - name: Disable rpi-setup-loop swap service
-      ansible.builtin.systemd:
-        name: rpi-setup-loop@var-swap.service
-        enabled: false
-        state: stopped
-      ignore_errors: true
+        - name: Disable zram swap
+          ansible.builtin.command: swapoff /dev/zram0
+          register: zram_result
+          failed_when: false
+          changed_when: zram_result.rc == 0
 
-    # On Bookworm/Trixie zram is generated each boot by systemd-zram-generator,
-    # so plain `disable` is ineffective. Mask the units to truly keep them off.
-    - name: Mask zram-related units (defeat systemd-zram-generator regeneration)
-      ansible.builtin.systemd:
-        name: "{{ item }}"
-        masked: true
-      loop:
-        - dev-zram0.swap
-        - systemd-zram-setup@zram0.service
-      failed_when: false
+        - name: Disable zram swap service
+          ansible.builtin.systemd:
+            name: dev-zram0.swap
+            enabled: false
+            state: stopped
+          ignore_errors: true
+
+        - name: Disable zram setup service
+          ansible.builtin.systemd:
+            name: systemd-zram-setup@zram0.service
+            enabled: false
+            state: stopped
+          ignore_errors: true
+
+        - name: Check for the rpi-setup-loop swap unit
+          ansible.builtin.command: systemctl cat rpi-setup-loop@var-swap.service  # noqa: command-instead-of-module
+          register: overlay_setup_loop
+          changed_when: false
+          failed_when: false
+
+        - name: Disable rpi-setup-loop swap service
+          ansible.builtin.systemd:
+            name: rpi-setup-loop@var-swap.service
+            enabled: false
+            state: stopped
+          when: overlay_setup_loop.rc == 0
+
+        - name: Mask zram-related units (defeat systemd-zram-generator regeneration)
+          ansible.builtin.systemd:
+            name: "{{ item }}"
+            masked: true
+          loop:
+            - dev-zram0.swap
+            - systemd-zram-setup@zram0.service
+          failed_when: false
 
     # The overlayroot init-bottom hook calls `modprobe -qb overlay`, which fails
     # in BusyBox initramfs on some Pi kernels even though the module is staged.

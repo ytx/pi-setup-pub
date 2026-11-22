@@ -15,9 +15,15 @@ turns the overlay on and reboots. Put it **last**, in `post_tasks`, after
 
 What it does:
 
-- Swap off for good: dphys-swapfile (older releases) and zram (current ones;
-  the units are masked, because systemd-zram-generator creates them again at
-  every boot). Swap on an overlay would only use up RAM.
+- Swap off. On Debian 13 and newer (`rpi-swap`) a drop-in,
+  `/etc/rpi/swap.conf.d/90-overlay.conf`, says `Mechanism=none`; the
+  generated units themselves are left alone (and unmasked, if an earlier
+  version of this role masked them). With `overlay_keep_zram: true` the
+  drop-in says `Mechanism=zram` instead: a compressed swap device in RAM,
+  which writes nothing to the card (never `zram+file`, which writes idle
+  pages back to a file). Older releases: dphys-swapfile is stopped and the
+  zram units of systemd-zram-generator are masked, because the generator
+  creates them again at every boot.
 - Loads the `overlay` module in the initramfs. On some Pi kernels the
   overlayroot hook cannot load it by itself and the device boots without the
   overlay.
@@ -38,6 +44,8 @@ What it does:
 | Variable | Default | |
 |---|---|---|
 | `overlay_enabled` | `true` | `false` skips all of the above and only reboots: for a development board you keep changing |
+| `overlay_keep_zram` | `false` | Debian 13 and newer: keep a zram swap device on the overlay instead of no swap at all. Useful on a board short of RAM |
+| `overlay_zram_ratio` | `0.5` | Size of that device as a fraction of RAM (`RamMultiplier` in rpi-swap) |
 
 ## Tested on
 

@@ -1,0 +1,10 @@
+{% if overlay_keep_zram | bool %}
+[Main]
+Mechanism=zram
+
+[Zram]
+RamMultiplier={{ overlay_zram_ratio }}
+{% else %}
+[Main]
+Mechanism=none
+{% endif %}
