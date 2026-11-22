@@ -16,9 +16,11 @@ What it does:
 2. If the overlay is on (`raspi-config nonint get_overlay_now`), turns it off
    (`raspi-config nonint do_overlayfs 1`) and reboots straight away. A host
    with the overlay already off is not rebooted.
-3. Makes sure `systemd-remount-fs.service` is not masked, and turns zram swap
-   back on: overlay-enable switches swap off, and large installs can run out
-   of memory without it.
+3. Makes sure `systemd-remount-fs.service` is not masked. On Debian 12 and
+   older it also turns zram swap back on: overlay-enable switches swap off,
+   and large installs can run out of memory without it. On Debian 13 and
+   newer (`rpi-swap`) swap is whatever overlay-enable's drop-in says, and
+   this role leaves it alone.
 
 ## Variables
 

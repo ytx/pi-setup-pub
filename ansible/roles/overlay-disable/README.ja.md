@@ -16,8 +16,10 @@ RAM（tmpfs）に入る。シャットダウンせずに電源を切られる機
 2. overlay が有効なら（`raspi-config nonint get_overlay_now`）解除し
    （`raspi-config nonint do_overlayfs 1`）、その場でリブートする。もともと
    無効ならリブートしない
-3. `systemd-remount-fs.service` が mask されていないことを確かめ、zram の swap を
-   戻す（overlay-enable が swap を止めるので、大きなインストールでメモリが足りなくなる）
+3. `systemd-remount-fs.service` が mask されていないことを確かめる。Debian 12 以前では
+   zram の swap も戻す（overlay-enable が swap を止めるので、大きなインストールで
+   メモリが足りなくなる）。Debian 13 以降（`rpi-swap`）では swap は overlay-enable の
+   drop-in が決めるので触らない
 
 ## 変数
 

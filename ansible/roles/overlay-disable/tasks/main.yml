@@ -76,16 +76,25 @@
     masked: false
 
 # Re-enable swap after reboot (overlay-enable disables swap permanently,
-# so subsequent runs boot without swap and heavy tasks may cause OOM)
+# so subsequent runs boot without swap and heavy tasks may cause OOM).
+# Not on Debian 13 and newer: there rpi-swap generates the units from
+# overlay-enable's drop-in, and there is nothing to start by hand.
+- name: Check for rpi-swap (Debian 13 and newer)
+  ansible.builtin.stat:
+    path: /etc/rpi/swap.conf
+  register: overlay_disable_rpi_swap
+
 - name: Start zram setup service
   ansible.builtin.systemd:
     name: systemd-zram-setup@zram0.service
     state: started
   failed_when: false
   changed_when: false
+  when: not overlay_disable_rpi_swap.stat.exists
 
 - name: Activate zram swap
   ansible.builtin.command: swapon /dev/zram0
   register: swapon_result
   changed_when: swapon_result.rc == 0
   failed_when: false
+  when: not overlay_disable_rpi_swap.stat.exists
