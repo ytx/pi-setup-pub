@@ -18,7 +18,8 @@ What it does:
 - Swap off. On Debian 13 and newer (`rpi-swap`) a drop-in,
   `/etc/rpi/swap.conf.d/90-overlay.conf`, says `Mechanism=none`; the
   generated units themselves are left alone (and unmasked, if an earlier
-  version of this role masked them). With `overlay_keep_zram: true` the
+  version of this role masked them), and `/var/swap` from the first boot's
+  default `zram+file` is removed. With `overlay_keep_zram: true` the
   drop-in says `Mechanism=zram` instead: a compressed swap device in RAM,
   which writes nothing to the card (never `zram+file`, which writes idle
   pages back to a file). Older releases: dphys-swapfile is stopped and the

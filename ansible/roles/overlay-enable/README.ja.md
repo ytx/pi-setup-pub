@@ -17,7 +17,8 @@
 
 - swap を止める。Debian 13 以降（`rpi-swap`）では drop-in
   `/etc/rpi/swap.conf.d/90-overlay.conf` に `Mechanism=none` と書き、生成される
-  ユニットには触らない（以前の版が mask していれば外す）。`overlay_keep_zram: true` なら
+  ユニットには触らない（以前の版が mask していれば外す）。初回起動の既定 `zram+file` が作った
+  `/var/swap` は消す。`overlay_keep_zram: true` なら
   `Mechanism=zram`: RAM 上の圧縮 swap で、カードには何も書かない（idle ページを
   ファイルに書き戻す `zram+file` にはしない）。古いリリースでは dphys-swapfile を止め、
   systemd-zram-generator の zram ユニットを mask する（起動のたびに作り直されるため）

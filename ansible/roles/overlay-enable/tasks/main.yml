@@ -31,6 +31,13 @@
             dest: /etc/rpi/swap.conf.d/90-overlay.conf
             mode: '0644'
 
+        # A fresh image booted once with the default "zram+file" and made
+        # /var/swap for the writeback. The drop-in no longer uses it.
+        - name: Remove the swap file
+          ansible.builtin.file:
+            path: /var/swap
+            state: absent
+
         # An earlier version of this role masked the generated units; the
         # drop-in is in charge now
         - name: Unmask the zram units
