@@ -80,4 +80,4 @@ sudo plymouth quit
 
 ## Tested on
 
-Raspberry Pi OS based on Debian 13 (trixie).
+Raspberry Pi OS based on Debian 13 (trixie), Desktop and Lite. Lite ships without Plymouth, so the role installs `plymouth` and `rpd-plym-splash` (the `pix` theme).

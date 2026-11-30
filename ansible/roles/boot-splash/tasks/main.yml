@@ -1,6 +1,16 @@
 ---
 # boot-splash: Customize Raspberry Pi boot screen
 
+# === Plymouth itself (Lite images don't ship it) ===
+
+- name: Install Plymouth and the Raspberry Pi "pix" theme
+  ansible.builtin.apt:
+    name:
+      - plymouth
+      - rpd-plym-splash
+    state: present
+  notify: Rebuild initramfs
+
 # === Disable GPU firmware splash (rainbow screen) ===
 
 - name: Disable GPU firmware splash in config.txt

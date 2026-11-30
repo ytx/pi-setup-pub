@@ -77,4 +77,4 @@ sudo plymouth quit
 
 ## 確認した環境
 
-Debian 13（trixie）ベースの Raspberry Pi OS。
+Debian 13（trixie）ベースの Raspberry Pi OS（デスクトップ版・Lite 版）。Lite には Plymouth が無いので、`plymouth` と `rpd-plym-splash`（`pix` テーマ）を入れる。
