@@ -13,6 +13,7 @@ scrolling boot messages. For devices whose screen people see from power-on.
 | `splash_hide_logo` | `false` | hide the Raspberry Pi logos at the top left |
 | `splash_hide_text` | `false` | hide the boot messages (`quiet`, `loglevel=0`) |
 | `splash_hide_cursor` | `false` | hide the blinking cursor |
+| `plymouth_ignore_serial_consoles` | `true` | keep the picture when the cmdline has a serial console (below) |
 | `plymouth_use_fkms` | `false` | use FKMS instead of KMS (below) |
 | `plymouth_hdmi_force_hotplug` | `true` | always output to HDMI, even when no screen is detected at boot |
 | `splash_image` | (none) | a PNG on the controller that replaces the default theme's picture |
@@ -57,9 +58,20 @@ give a full path (`{{ playbook_dir }}/...`) for a picture of your own.
   Plymouth has the screen early.
 - `/etc/plymouth/plymouthd.conf`: `ShowDelay=0`, `DeviceTimeout=8`, the theme.
 - `/boot/firmware/cmdline.txt`: `splash`, and `quiet`, `loglevel=0`,
-  `logo.nologo`, `vt.global_cursor_default=0` as asked.
+  `plymouth.ignore-serial-consoles`, and `logo.nologo`,
+  `vt.global_cursor_default=0` as asked.
 - The initramfs is rebuilt when something in it changed. All of it shows
   from the next boot.
+
+## Serial console
+
+Raspberry Pi OS puts `console=serial0,115200` in the cmdline. When Plymouth
+24 finds a serial console it shows its text-only splash ("details") on every
+screen, so the boot messages scroll by instead of the picture
+(`plymouth.debug` in the cmdline logs `serial consoles detected, managing them
+with details forced` to `/var/log/plymouth-debug.log`).
+`plymouth.ignore-serial-consoles` keeps the picture; the serial console still
+works. Set `plymouth_ignore_serial_consoles: false` to keep the old behaviour.
 
 ## FKMS
 

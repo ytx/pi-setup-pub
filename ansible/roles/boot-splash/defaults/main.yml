@@ -10,6 +10,10 @@ splash_hide_text: false
 # Hide blinking cursor
 splash_hide_cursor: false
 
+# Keep Plymouth's picture when the cmdline has a serial console
+# (otherwise Plymouth 24 shows the boot messages as text)
+plymouth_ignore_serial_consoles: true
+
 # Use FKMS instead of KMS (improves Plymouth display stability)
 # FKMS uses firmware for display, reducing "no signal" during boot
 plymouth_use_fkms: false

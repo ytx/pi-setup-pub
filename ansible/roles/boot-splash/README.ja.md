@@ -13,6 +13,7 @@ Pi の起動中に画面に出るものを変える。虹色の四角を消し�
 | `splash_hide_logo` | `false` | 左上の Raspberry Pi のロゴを消す |
 | `splash_hide_text` | `false` | 起動メッセージを消す（`quiet`、`loglevel=0`） |
 | `splash_hide_cursor` | `false` | 点滅するカーソルを消す |
+| `plymouth_ignore_serial_consoles` | `true` | cmdline にシリアルコンソールがあっても絵を出す（下記） |
 | `plymouth_use_fkms` | `false` | KMS の代わりに FKMS を使う（下記） |
 | `plymouth_hdmi_force_hotplug` | `true` | 起動時に画面が見つからなくても HDMI に出す |
 | `splash_image` | （なし） | 既定のテーマの画像と入れ替える PNG（ansible を動かす側にあるファイル） |
@@ -55,9 +56,18 @@ plymouth_theme_name: spin
   `hdmi_force_hotplug=1`、指定があれば FKMS
 - initramfs に `vc4` を入れ、`simplefb` / `simpledrm` を無効にする（Plymouth が早く画面を使えるように）
 - `/etc/plymouth/plymouthd.conf`: `ShowDelay=0`、`DeviceTimeout=8`、テーマ
-- `/boot/firmware/cmdline.txt`: `splash`、指定に応じて `quiet`、`loglevel=0`、
+- `/boot/firmware/cmdline.txt`: `splash`、`plymouth.ignore-serial-consoles`、指定に応じて `quiet`、`loglevel=0`、
   `logo.nologo`、`vt.global_cursor_default=0`
 - 中身が変わったときは initramfs を作り直す。どれも次の起動から出る
+
+## シリアルコンソール
+
+Raspberry Pi OS の cmdline には `console=serial0,115200` が入っている。Plymouth 24 は
+シリアルコンソールがあると、すべての画面で文字だけの表示（details）にし、絵の代わりに起動
+メッセージが流れる（cmdline に `plymouth.debug` を付けると `/var/log/plymouth-debug.log` に
+`serial consoles detected, managing them with details forced` と出る）。
+`plymouth.ignore-serial-consoles` を付けると絵のままになる。シリアルコンソールは引き続き使える。
+`plymouth_ignore_serial_consoles: false` で従来の動作に戻る。
 
 ## FKMS
 
