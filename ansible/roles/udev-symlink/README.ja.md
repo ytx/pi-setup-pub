@@ -20,8 +20,13 @@ udev_devices:
     symlink: "ttyGPS"    # -> /dev/ttyGPS
   - vendor_id: "0403"
     product_id: "6001"
-    symlink: "ttySerial"
+    product: "M5stack"   # 任意: USB の製品名
+    symlink: "ttyATOM"
 ```
+
+`product`（任意）を書くと、USB の製品名も条件に加える。FTDI の FT232（`0403:6001`）のように、
+ほかのアダプタも使うありふれた ID のときに使う。製品名は
+`udevadm info -q property -n /dev/ttyUSB0 | grep ID_MODEL=` で分かる。
 
 ID は `lsusb` で分かる:
 

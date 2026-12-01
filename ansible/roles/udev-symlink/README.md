@@ -20,8 +20,13 @@ udev_devices:
     symlink: "ttyGPS"    # -> /dev/ttyGPS
   - vendor_id: "0403"
     product_id: "6001"
-    symlink: "ttySerial"
+    product: "M5stack"   # optional: USB product string
+    symlink: "ttyATOM"
 ```
+
+`product` (optional) also matches the USB product string. Use it when the
+IDs are common ones, such as an FTDI FT232 (`0403:6001`) that other adapters
+use too. Find it with `udevadm info -q property -n /dev/ttyUSB0 | grep ID_MODEL=`.
 
 Find the IDs with `lsusb`:
 

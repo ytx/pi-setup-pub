@@ -1,4 +1,4 @@
 # USB device symlinks managed by Ansible (udev-symlink role)
 {% for dev in udev_devices %}
-SUBSYSTEM=="tty", ATTRS{idVendor}=="{{ dev.vendor_id }}", ATTRS{idProduct}=="{{ dev.product_id }}", SYMLINK+="{{ dev.symlink }}"
+SUBSYSTEM=="tty", ATTRS{idVendor}=="{{ dev.vendor_id }}", ATTRS{idProduct}=="{{ dev.product_id }}",{% if dev.product is defined %} ATTRS{product}=="{{ dev.product }}",{% endif %} SYMLINK+="{{ dev.symlink }}"
 {% endfor %}
