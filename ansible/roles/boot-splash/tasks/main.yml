@@ -93,6 +93,17 @@
     line: '\1 splash'
     backrefs: true
 
+# Plymouth 24 falls back to the text-only "details" splash on every screen
+# when the cmdline has a serial console (console=serial0,... on Raspberry Pi
+# OS), and the boot messages scroll by. Let it ignore serial consoles instead.
+- name: Add plymouth.ignore-serial-consoles to cmdline.txt
+  ansible.builtin.lineinfile:
+    path: /boot/firmware/cmdline.txt
+    regexp: '^((?!.*\bplymouth\.ignore-serial-consoles\b).*)$'
+    line: '\1 plymouth.ignore-serial-consoles'
+    backrefs: true
+  when: plymouth_ignore_serial_consoles | default(true)
+
 - name: Add logo.nologo to cmdline.txt
   ansible.builtin.lineinfile:
     path: /boot/firmware/cmdline.txt
